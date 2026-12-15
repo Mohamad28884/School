@@ -73,10 +73,12 @@ async function createWindow(){
  backend=fork(serverFile,[],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',SETIA_WEB_ROOT:app.getAppPath(),SCHOOLYAR_DB_PATH:dbPath,SETIA_PROVIDER:process.env.SETIA_PROVIDER||'auto'},stdio:'inherit'});
  await waitForServer(`http://127.0.0.1:${port}/api/setia/status`);
  const wa=screen.getPrimaryDisplay().workAreaSize;
- win=new BrowserWindow({width:Math.max(900,wa.width),height:Math.max(650,wa.height),minWidth:900,minHeight:650,fullscreen:true,autoHideMenuBar:true,backgroundColor:'#C3D7CA',webPreferences:{preload:path.join(app.getAppPath(),'electron-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,devTools:!app.isPackaged}});
+ win=new BrowserWindow({width:Math.max(900,wa.width),height:Math.max(650,wa.height),minWidth:900,minHeight:650,fullscreen:false,autoHideMenuBar:true,backgroundColor:'#C3D7CA',webPreferences:{preload:path.join(app.getAppPath(),'electron-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,devTools:!app.isPackaged}});
+ win.maximize(); /* maximised, never full screen: the Windows title bar with minimise / maximise / close stays visible at all times */
+ win.on('enter-full-screen',()=>{win.setFullScreen(false)});
  await win.webContents.session.clearStorageData({storages:['serviceworkers','cachestorage']});
  await win.loadURL(`http://127.0.0.1:${port}`);
- win.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='F11'){event.preventDefault();win.setFullScreen(!win.isFullScreen());return}if(app.isPackaged&&((input.control&&input.shift&&input.key.toLowerCase()==='i')||input.key==='F12'))event.preventDefault()});
+ win.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='F11'){event.preventDefault();return}if(app.isPackaged&&((input.control&&input.shift&&input.key.toLowerCase()==='i')||input.key==='F12'))event.preventDefault()});
  win.removeMenu();win.setMenuBarVisibility(false);
  win.webContents.setWindowOpenHandler(({url})=>{openExt(url);return {action:'deny'}});
  win.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('http://127.0.0.1:'+port)){e.preventDefault();openExt(url)}});

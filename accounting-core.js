@@ -103,7 +103,7 @@
         if (z[0] !== key) return;
         const d = Number(z[1]) || 0, c = Number(z[2]) || 0;
         run += (d - c) * sign; totDr += d; totCr += c;
-        rows.push({ e, dr: d, cr: c, bal: run });
+        rows.push({ e, dr: d, cr: c, bal: run, memo: z[4] || '', person: z[3] || '' });
       });
     });
     return { opening, rows, closing: run, totDr, totCr, nature: deb ? 'dr' : 'cr' };

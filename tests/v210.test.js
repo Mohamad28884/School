@@ -141,9 +141,10 @@ test('web: repository root works on phones (runtime edition detection) and the G
   assert.equal(JSON.parse(read('package.json')).scripts['build:web'], undefined);
 });
 
-test('windows starts full screen at the screen size and F11 toggles', () => {
+test('windows starts maximised with the title bar (control box) always visible; F11 never hides it', () => {
   const m = read('electron-main.cjs');
-  assert.match(m, /fullscreen:true/); assert.match(m, /workAreaSize/); assert.match(m, /F11/);
+  assert.match(m, /fullscreen:false/); assert.doesNotMatch(m, /fullscreen:true/); assert.match(m, /win\.maximize\(\)/); assert.match(m, /enter-full-screen/);
+  assert.doesNotMatch(m, /setFullScreen\(!win\.isFullScreen\(\)\)/);
 });
 
 test('the guide engine is shipped to every target', () => {
