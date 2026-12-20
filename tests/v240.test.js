@@ -153,5 +153,15 @@ test('2.7.0 account-creation form: compact two-pane layout keeps every field id 
   for(const v of ['p','m1','m2'])assert.ok(reg.includes('type=\\"checkbox\\" value=\\"'+v+'\\"'),v);
   assert.ok(reg.includes('class=\\"hxc regcard\\"')&&reg.includes('class=\\"regside\\"')&&reg.includes('class=\\"rgrid\\"')&&reg.includes("'+PWA+'"));
   const css=slice('<style id="v270-register">','</style>');
-  for(const k of ['.rgrid{display:grid;grid-template-columns:1fr 1fr','.regside','@media (max-width:760px)','grid-template-columns:minmax(250px,310px) 1fr'])assert.ok(css.includes(k),k);
+  for(const k of ['.rgrid{display:grid;grid-template-columns:1fr 1fr','.regside','@media (max-width:760px)','grid-template-columns:minmax(250px,320px) 1fr'])assert.ok(css.includes(k),k);
+});
+
+test('2.7.1 account-creation form: slogan, ordered feature list, phone before email with captions under icons, no footer/sub lines, teal register button, spectrum page',()=>{
+  const reg=slice('function register(done){','function login(done){');
+  assert.ok(reg.includes('حساب دقیق و مدیریت آسان')&&!reg.includes('چند اطلاعات ساده')&&!reg.includes('فراموش کردید')&&!reg.includes('regfoot')&&!reg.includes('<h2>مدرسه‌یار'));
+  const feats=[...reg.matchAll(/<li><i>.*?<\/i><b>(.*?)<\/b><\/li>/g)].map(m=>m[1]);
+  assert.deepEqual(feats.slice(0,6),['حسابداری بر پایه اصول درست','شهریه و اقساط دانش‌آموزان','وارد کردن گروهی اطلاعات دانش‌آموزان از فایل اکسل به همراه شهریه','صدور هشدار برای اقساط معوق','ارسال پیام به والدین','دستیار هوشمند']);
+  assert.ok(reg.indexOf('a-phone')<reg.indexOf('a-email')&&reg.includes('rcapbox')&&reg.includes('<em>شماره همراه</em>')&&reg.includes('<em>ایمیل</em>'));
+  const css=slice('<style id="v270-register">','</style>');
+  for(const k of ['"name photo" "pw1 photo" "pw2 photo" "phone email"','linear-gradient(100deg,#2DD4BF,#0F766E)','linear-gradient(100deg,#0EA5E9 0%,#2DD4BF 28%,#34D399 52%,#A3E635 76%,#FACC15 100%)','padding:4px 10px!important','.hxo.hxreg:before','.hxo.hxreg:after'])assert.ok(css.includes(k),k);
 });
