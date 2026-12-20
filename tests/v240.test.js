@@ -136,3 +136,22 @@ test('2.6.2: transaction tabs use the main-menu teal; «ثبت مطالبه» gr
  for(const k of ['#t_tx .sgm>button.g.on','linear-gradient(100deg,#2DD4BF,#0F766E)','button[data-a="radd"]','linear-gradient(100deg,#34D399,#047857)','button[data-a="eadd"]','linear-gradient(100deg,#FB7185,#BE123C)'])assert.ok(css.includes(k),k);
  assert.ok(html.includes('data-a="radd"')&&html.includes('data-a="eadd"'));
 });
+
+test('manual-document expenses appear in the expense report and totals; void ones count as zero',()=>{
+  const {S,api,ctx}=app();api.ensurePeriods();
+  api.jr('1405/02/01','افتتاح',[['cash',1000,0],['eq',0,1000]],'','account-open:cash');
+  const n=api.jr('1405/03/01','سند دستی — کارمزد بانک',[['e:اجاره',80,0],['cash',0,80]],'','manual:t1',{ty:'دستی'});
+  assert.ok(n);
+  vm.runInContext(slice('function manualExpRows(){','function managerReport')+';this.mex=manualExpRows',ctx);
+  const rows=ctx.mex();assert.equal(rows.length,1);assert.equal(rows[0].a,80);assert.equal(rows[0].head,'اجاره');assert.match(rows[0].n,/سند دستی/);
+  api.jVoid(n,'اشتباه');assert.equal(ctx.mex().length,0);
+  assert.ok(html.includes('.concat(manualExpRows()).concat((S.payroll||[])')&&html.includes('+manualExpRows().reduce((a,x)=>a+x.a,0)+payroll.reduce('));
+});
+test('2.7.0 account-creation form: compact two-pane layout keeps every field id and the 3 stages',()=>{
+  const reg=slice('function register(done){','function login(done){');
+  for(const id of ['hxsc','hxph','hxf','hxn','hxm','hxe','hx1','hx2','hxmsg','hxgo'])assert.equal((reg.match(new RegExp('id=\\\\"'+id+'\\\\"','g'))||[]).length,1,id);
+  for(const v of ['p','m1','m2'])assert.ok(reg.includes('type=\\"checkbox\\" value=\\"'+v+'\\"'),v);
+  assert.ok(reg.includes('class=\\"hxc regcard\\"')&&reg.includes('class=\\"regside\\"')&&reg.includes('class=\\"rgrid\\"')&&reg.includes("'+PWA+'"));
+  const css=slice('<style id="v270-register">','</style>');
+  for(const k of ['.rgrid{display:grid;grid-template-columns:1fr 1fr','.regside','@media (max-width:760px)','grid-template-columns:minmax(250px,310px) 1fr'])assert.ok(css.includes(k),k);
+});
