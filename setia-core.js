@@ -1117,7 +1117,7 @@
     return null;
   }
 
-  function analyze(question, context, history) {
+  function analyzeOne(question, context, history) {
     const q = normalize(question), ctx = context || {}, s = ctx.summary || {};
     const students = Array.isArray(ctx.students) ? ctx.students : [];
     const expenses = Array.isArray(ctx.expenses) ? ctx.expenses : [];
@@ -1126,7 +1126,7 @@
     if (/(?:چه|چی) (?:کار ?هایی|کارا|سوال ?هایی|پرسش ?هایی|چیزهایی).*(?:بلدی|بلد|می ?توانی|میتونی|از تو|برمی ?آید|برمیاد|انجام می ?دهی)|قابلیت ?ها|امکانات|^راهنما$|^کمک$|چطور (?:می ?توانم|میتونم) از تو/.test(q)) return capabilities();
     if (FOLLOW_UP.test(q)) {
       const who = lastPersonFromHistory(history, q, ctx);
-      if (who) return analyze(q.replace(FOLLOW_UP, ' ') + ' ' + normalize(who), ctx, null);
+      if (who) return analyzeOne(q.replace(FOLLOW_UP, ' ') + ' ' + normalize(who), ctx, null);
     }
     {
       const gd = guide(), qn0 = prepQuestion(question);
@@ -1235,6 +1235,69 @@
     return 'پرسش شما را دقیق متوجه نشدم. نمونه پرسش‌هایی که پاسخ می‌دهم: «بدهکاران بالای ۱۰ میلیون»، «اقساط این هفته»، «کدام کلاس بیشترین بدهی را دارد؟»، «چند نفر بدهی ندارند؟»، «موجودی صندوق»، «میانگین حقوق معلمان»، «امروز چه کارهایی باید انجام بدهم؟» یا نام کامل یک دانش‌آموز/کارمند.\n\n' + `پرسش شما را بررسی کردم، اما دادهٔ کافی برای پاسخ قطعی پیدا نشد. در حال حاضر ${students.length} پروندهٔ دانش‌آموز (با ریز سرفصل، اقساط و پرداخت‌ها)، ${expenses.length} ردیف هزینه، ${staff.length} پروندهٔ کارکنان و ${Array.isArray(ctx.classes)?ctx.classes.length:0} کلاس در زمینهٔ آفلاین در دسترس است. لطفاً نام فرد، کلاس، سرفصل یا بازهٔ زمانی را ذکر کنید. اگر موضوع دربارهٔ نمرات یا حضور و غیاب است، این بخش‌ها هنوز در برنامه ثبت نمی‌شوند. هیچ عدد یا واقعیتی را حدس نمی‌زنم.`;
   }
 
+  /* ===== whole-question analysis (2.6.0) =====
+     A question such as «مانده علی رضایی چقدر است و اقساط معوقش کدام‌اند؟ هزینه‌های مهر هم بگو» holds several requests.
+     The single-intent engine used to answer only the first rule that matched a fragment. analyze() now
+     1) splits the text into independent requests, 2) lets a short follow-on request inherit the person / class / month of the
+     previous one («معوقش»، «پرداخت‌هایش»، «همین کلاس»)، 3) answers each one and 4) joins the answers under numbered headings. */
+  const INTENT_WORD = /مانده|بدهی|بدهکار|چقدر|چند|کدام|کدوم|فهرست|لیست|مجموع|جمع|حقوق|هزینه|درآمد|پرداخت|تراکنش|فیش|اقساط|قسط|معوق|بیشترین|کمترین|وضعیت|مقایسه|میانگین|درصد|وصول|موجودی|کارمند|کلاس|دانش آموز|گزارش|نشان بده|بگو|بده|ببین/;
+  const MONTH_RE = /فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند/;
+  function splitRequests(question) {
+    const raw = String(question || '').replace(/\r/g, '\n');
+    let parts = raw.split(/[؟?؛;\n]+|(?:\s+و\s+همچنین\s+)|(?:\s+همچنین\s+)|(?:\s+ضمنا\s+)|(?:\s+ضمناً\s+)|(?:\s+علاوه بر این\s+)|(?:\s+سپس\s+)|(?:\s+بعد از آن\s+)|(?:\s+و بعد\s+)/);
+    // «… ، و …» / «… و …» split only when the right side is itself a request (starts with an intent word and has ≥ 2 words)
+    const out = [];
+    parts.forEach(part => {
+      const t = part.trim();
+      if (!t) return;
+      const pieces = t.split(/\s*[،,]\s*|\s+و\s+/);
+      if (pieces.length < 2) { out.push(t); return; }
+      let cur = pieces[0];
+      for (let i = 1; i < pieces.length; i++) {
+        const piece = pieces[i].trim();
+        const words = normalize(piece).split(' ').filter(Boolean);
+        const startsRequest = words.length >= 2 && INTENT_WORD.test(words.slice(0, 3).join(' '));
+        const leftWords = normalize(cur).split(' ').filter(Boolean).length;
+        if (startsRequest && leftWords >= 2 && INTENT_WORD.test(normalize(cur))) { out.push(cur); cur = piece; }
+        else cur += ' و ' + piece;
+      }
+      out.push(cur);
+    });
+    return out.map(x => x.trim()).filter(x => normalize(x).split(' ').filter(Boolean).length >= 2);
+  }
+  function entityOf(text, ctx) {
+    const qn = prepQuestion(text);
+    const students = Array.isArray(ctx.students) ? ctx.students : [], staff = Array.isArray(ctx.staff) ? ctx.staff : [];
+    const st = exactPerson(qn, students, 'student'); if (st.length === 1) return { kind: 'student', text: st[0].student };
+    const sf = exactPerson(qn, staff, 'name'); if (sf.length === 1) return { kind: 'staff', text: sf[0].name };
+    const q = normalize(text);
+    const cl = (Array.isArray(ctx.classes) ? ctx.classes : []).find(c => c && c.name && q.includes(normalize(c.name)));
+    if (cl) return { kind: 'class', text: cl.name };
+    return null;
+  }
+  const hasEntity = (text, ctx) => !!entityOf(text, ctx) || MONTH_RE.test(normalize(text));
+  function analyze(question, context, history) {
+    const ctx = context || {};
+    const parts = splitRequests(question);
+    if (parts.length < 2) return analyzeOne(question, context, history);
+    let carry = null, month = '';
+    const answers = [];
+    parts.slice(0, 6).forEach(part => {
+      let text = part;
+      const own = entityOf(part, ctx);
+      const m = (normalize(part).match(MONTH_RE) || [])[0];
+      if (!own && carry && normalize(part).split(' ').length <= 8) text = part + ' ' + carry.text;
+      if (!m && month && !MONTH_RE.test(normalize(text)) && /هزینه|درآمد|دریافت|پرداخت|حقوق|فیش|تراکنش/.test(normalize(part))) text += ' ' + month;
+      if (own) carry = own;
+      if (m) month = m;
+      const a = analyzeOne(text, ctx, history);
+      if (a && !answers.some(x => x.a === a)) answers.push({ q: part.trim(), a });
+    });
+    if (answers.length <= 1) return answers.length ? answers[0].a : analyzeOne(question, context, history);
+    const fa = n => String(n).replace(/\d/g, d => DIGITS[Number(d)]);
+    return `پرسش شما چند بخش داشت؛ هر بخش را جداگانه پاسخ می‌دهم:\n\n` + answers.map((x, i) => `### ${fa(i + 1)}) ${x.q}\n${x.a}`).join('\n\n---\n\n');
+  }
+
   function sanitizeCloudContext(context) {
     const c = context && typeof context === 'object' ? context : {};
     const rawSummary = c.summary && typeof c.summary === 'object' ? c.summary : {};
@@ -1271,7 +1334,7 @@
     };
   }
 
-  const api = { analyze, normalize, sanitizeCloudContext, money, percent, reportIntent, resolveClasses, periodsOf };
+  const api = { analyze, analyzeOne, splitRequests, normalize, sanitizeCloudContext, money, percent, reportIntent, resolveClasses, periodsOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.SetiaCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

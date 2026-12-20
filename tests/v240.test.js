@@ -59,7 +59,7 @@ test('reconciliation: files vs books; mismatch is reported with the student',()=
 });
 test('source wiring: withdrawal, batch cancel, import date column, reports, banner',()=>{
   assert.ok(html.includes("return{tot,paid,rem:wd?0:tot-paid,od:wd?0:od,cr,dorm:wd?tot-paid:0,wd}"));
-  assert.ok(html.includes("data-a=\"wdraw\"")&&html.includes('function wdDlg(id)')&&html.includes('function cancelImportBatch(id)'));
+  assert.ok(html.includes("a==='wdraw'")&&html.includes('function wdDlg(id)')&&html.includes('function cancelImportBatch(id)'));
   assert.ok(html.includes("['rdate','تاریخ دریافت پیش‌پرداخت (اختیاری)'")&&html.includes('je.bt=batch'));
   for(const k of ['bal','cf','inc','exj','cmt','warn'])assert.ok(html.includes("data-id=\""+k+"\""),k);
   assert.ok(html.includes('function acctWarnings()')&&html.includes("const acctBanner=()=>"));
@@ -75,7 +75,7 @@ test('doc 2: password gates, one Excel button, insurance print report, compact d
  assert.ok(html.includes("GY=z0.y;GM=z0.m;RT='bi'"));
  assert.ok(html.includes('class="sr1 sk-title-row"')&&html.includes('class="sr2"')&&html.includes('class="cr2"'));
  assert.ok(html.includes('فهرست دانش‌آموزان\'')&&!html.includes('مشاهده دانش‌آموزان کلاس'));
- assert.ok(html.includes('id="audGroup"'));
+ assert.ok(!html.includes('id="audGroup"')&&!html.includes('aud-group'));
  const css=slice('<style id="v240-dashboard-buttons">','</style>');for(const k of ['.kp>div','.sk-brief .sr1','btn-cancel','radd','eadd','#46e0c4'])assert.ok(css.includes(k),k);
 });
 
@@ -101,14 +101,38 @@ test('insurance «مشاهده لیست» opens the reports tab (data-tb=reports
  assert.ok(/data-tb="rep"[^>]*>.{0,400}?دستیار هوشمند/s.test(html)&&/data-tb="reports"[^>]*>.{0,400}?گزارشات/s.test(html));
 });
 
-test('2.4.4: one gradient button look for save / register / confirm / file / staff / payroll / message buttons',()=>{
- const css=slice('<style id="v244-school-button">','</style>');
- for(const k of ['linear-gradient(100deg,#0EA5E9,#22C55E)','border-radius:10px!important','box-shadow:0 4px 12px rgba(14,165,233,.25)','filter:brightness(1.05)','transform:translateY(-1px)','outline:3px solid #0EA5E9','outline-offset:2px','.hxb:not(.btn-cancel)','.sk .sk-acts .msb','[data-a="staffpick"]','[data-a="payroll-employee-edit"]','[data-a="bsend"]',':is(html,#s_pay'])assert.ok(css.includes(k),k);
- for(const id of ['imt','imk','pok','cok','mok'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.ok(html.includes('data-a="staffpick"')&&html.includes('data-a="bsend"'));
+
+test('2.6.0 colours: green register/save, teal-blue edit/view/file, red delete, cream cancel/close, teal main menu without glow',()=>{
+ const css=slice('<style id="v260-buttons">','</style>');
+ for(const k of ['linear-gradient(100deg,#34D399,#047857)','linear-gradient(100deg,#06B6D4,#0284C7)','linear-gradient(100deg,#FB7185,#BE123C)','linear-gradient(100deg,#FFFDF5,#F3EBDD)','linear-gradient(100deg,#2DD4BF,#0F766E)','[data-a="staffpick"]','[data-a="payroll-print"]','[data-a="dclear"]','.hxg:not(.btn-del)','.sk .sk-acts .msb','[data-a="pfile"]','mask:var(--ic)'])assert.ok(css.includes(k),k);
+ const nav=css.slice(css.indexOf('.bn button[data-tb].on'),css.indexOf('/* nav labels'));
+ assert.ok(nav.includes('box-shadow:none!important')&&nav.includes('animation:none!important')&&nav.includes('border:none!important'));
+ for(const old of ['v244-school-button','v250-actions'])assert.ok(!html.includes('id="'+old+'"'),old);
+});
+test('2.6.0 layout: cancel longer than save in forms, staff row action at the end, nav labels never wrap, mobile selector full width',()=>{
+ const css=slice('<style id="v260-buttons">','</style>');
+ for(const k of ['.fm-modal .fm-foot #mno','.fm-modal .fm-foot #mok','.staff-edit-actions button{flex:1 1 0','height:40px','td.td-act','white-space:nowrap!important','.rep-type-sel select{display:block;width:100%'])assert.ok(css.includes(k),k);assert.ok(!css.includes('flex:3 1 0'));
+ assert.ok(html.includes('<td class="td-act"><button class="msb" data-a="staffpick"'));
+});
+test('2.6.0 names and roles: «کارتابل مدیریت هزینه‌ها», hidden controls for normal users, merged leave/delete dialog',()=>{
+ assert.ok(!html.includes('کارتابل هزینه‌ها')&&html.includes('<span class="nav-label">کارتابل مدیریت هزینه‌ها</span>'));
+ assert.ok(html.includes("document.body.classList.toggle('role-user',!HX.isAdmin())")&&html.includes('body.role-user :is([data-a="pdel"]'));
+ assert.ok(html.includes('function leaveDlg(id)')&&html.includes('function delStudent(id)')&&html.includes('data-a="sleave"'));
+ assert.ok(!html.includes('data-a="wdraw" data-id="\'+s.id'));
+ assert.ok(html.includes("'نوع گزارش')+'</span></div>'")||html.includes("'نوع گزارش'):"));
+});
+test('assistant analyses the whole question: several requests are answered one by one, a short follow-on inherits the person',()=>{
+ const SetiaCore=require('../setia-core.js');
+ const ctx={school:'م',summary:{studentCount:2,classCount:1,staffCount:0,activeStaffCount:0,totalAssessed:1500000,totalCollected:500000,totalOutstanding:1000000,totalOverdue:300000,totalExpenses:0},students:[{student:'علی رضایی',class:'اول الف',assessed:1000000,paid:200000,remaining:800000,overdue:300000},{student:'سارا کریمی',class:'اول الف',assessed:500000,paid:300000,remaining:200000,overdue:0}],classes:[{name:'اول الف',grade:'اول',studentCount:2}],expenses:[],payments:[],staff:[]};
+ assert.equal(SetiaCore.splitRequests('مانده علی رضایی چقدر است و اقساط معوقش کدام‌اند؟ بدهی کلاس اول الف هم بگو').length,3);
+ assert.equal(SetiaCore.splitRequests('بدهی کلاس اول الف').length,1);
+ const a=SetiaCore.analyze('مانده علی رضایی چقدر است و اقساط معوقش کدام‌اند؟ بدهی کلاس اول الف هم بگو',ctx);
+ assert.match(a,/پرسش شما چند بخش داشت/);assert.match(a,/### ۱\)/);assert.match(a,/### ۲\)[\s\S]*علی رضایی/);assert.match(a,/### ۳\)[\s\S]*کلاس: اول الف/);
+ assert.equal(SetiaCore.analyze('بدهی کلاس اول الف',ctx),SetiaCore.analyzeOne('بدهی کلاس اول الف',ctx));
 });
 
-test('2.4.5: every former turquoise-green button takes the new gradient (incl. main-menu selected item)',()=>{
- const css=slice('<style id="v244-school-button">','</style>');
- for(const k of ['.addc button','.bk button','.setia-input button[type="submit"]','.bn button[data-tb].on{background:linear-gradient(100deg,#0EA5E9,#22C55E)!important'])assert.ok(css.includes(k),k);
+test('2.6.2: transaction tabs use the main-menu teal; «ثبت مطالبه» green, «ثبت هزینه» red',()=>{
+ const css=slice('<style id="v262-tabs-submit">','</style>');
+ for(const k of ['#t_tx .sgm>button.g.on','linear-gradient(100deg,#2DD4BF,#0F766E)','button[data-a="radd"]','linear-gradient(100deg,#34D399,#047857)','button[data-a="eadd"]','linear-gradient(100deg,#FB7185,#BE123C)'])assert.ok(css.includes(k),k);
+ assert.ok(html.includes('data-a="radd"')&&html.includes('data-a="eadd"'));
 });
