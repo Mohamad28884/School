@@ -904,25 +904,35 @@ body.platform-desktop ::-webkit-scrollbar-thumb:hover{background:#7fb598;backgro
 .rt-sep{display:inline-block;width:2px;height:26px;background:#8fb9a2;border-radius:2px;flex:0 0 auto}
 .rttl .rt-name{color:#176B56;white-space:normal}
 </style>
-<style id="v310-holders">#t_pay .pay-acc[data-pp="shares"]{--tab-accent:#a0717f}</style>
+<style id="v310-holders">#t_pay .pay-acc[data-pp="shares"]{--tab-accent:#10B981}</style>
 <style id="v320-ui">
-.sh-wrap{--a:#8b5cf6;--b:#ec4899;--line:rgba(139,92,246,.22);display:flex;flex-direction:column;gap:14px}
-.sh-hero{background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 28px rgba(109,40,217,.28)}
-.sh-hero>b{display:block;font-size:30px;margin:4px 0 12px}.sh-bar{height:8px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin-bottom:6px}.sh-bar span{display:block;height:100%;background:#fff}
-.sh-warn{border:1px solid #f59e0b;background:rgba(245,158,11,.14);border-radius:14px;padding:12px 14px;font-weight:700}
-.sh-card,.sh-holder{border:1px solid var(--line);border-radius:18px;padding:14px;background:linear-gradient(160deg,rgba(139,92,246,.07),rgba(236,72,153,.03));box-shadow:0 4px 16px rgba(30,20,60,.07)}
-.sh-card h4{margin:0 0 10px}.sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
-.sh-wrap input,.sh-wrap select{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;min-height:42px;padding:8px 12px;margin:0}
-.sh-wrap input:focus,.sh-wrap select:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px rgba(139,92,246,.18)}.sh-date{text-align:center;letter-spacing:1px}
-.sh-btn{border:0;border-radius:12px;min-height:42px;padding:0 18px;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b))}
-.sh-list{display:grid;gap:12px}.sh-holder summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;flex-wrap:wrap}
-.sh-holder summary i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
-.sh-holder summary span{display:flex;flex-direction:column}.sh-holder em{font-style:normal;font-weight:800;border-radius:99px;padding:3px 12px;background:rgba(139,92,246,.16)}
-.sh-holder .sh-total{margin-inline-start:auto;text-align:left}.sh-holder details[open] summary{margin-bottom:8px}
-.sh-draw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-top:1px dashed var(--line)}
-.sh-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sh-stats span{display:flex;flex-direction:column;border-radius:12px;padding:8px 12px;background:rgba(139,92,246,.09)}
-.sh-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.sh-del{color:#dc2626}
-.sh-holder.unknown{border-style:dashed;border-color:#f59e0b}.sh-holder.unknown summary i{background:#f59e0b}
+.sh-wrap{--a:#10B981;--line:rgba(16,185,129,.35);display:flex;flex-direction:column;gap:6px}
+.sh-hero{background:#10B981;color:#04261b;border-radius:12px;padding:8px 12px}.sh-hero>div:first-child{display:flex;justify-content:space-between;align-items:center}.sh-hero b{font-size:20px}
+.sh-bar{height:4px;background:rgba(255,255,255,.4);border-radius:9px;overflow:hidden;margin:4px 0}.sh-bar span{display:block;height:100%;background:#064e3b}
+.sh-warn{border:1px solid #f59e0b;background:rgba(245,158,11,.14);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.sh-card,.sh-holder{border:1px solid var(--line);border-inline-start:4px solid var(--a);border-radius:12px;padding:0 10px;background:rgba(16,185,129,.07)}
+.sh-wrap summary{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;list-style:none;font-weight:700}.sh-wrap summary::-webkit-details-marker{display:none}
+.sh-wrap summary::after{content:"▾";margin-inline-start:auto;color:var(--a);font-size:18px;transition:transform .2s}.sh-wrap details[open]>summary::after{transform:rotate(180deg)}
+.sh-wrap details[open]{padding-bottom:8px}
+.sh-holder em{font-style:normal;background:rgba(16,185,129,.2);border-radius:99px;padding:0 8px;font-size:13px}.sh-total{font-size:12px;font-weight:400}
+.sh-holder .sh-total+*{margin:0}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;align-items:center}
+.sh-wrap .fb{margin:0!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}
+.sh-wrap input,.sh-wrap select{width:100%;box-sizing:border-box;min-height:30px!important;height:30px;padding-top:0!important;padding-bottom:0!important;margin:0!important}
+.sh-wrap .fb:focus-within{border-color:var(--a)!important;box-shadow:0 0 0 3px rgba(16,185,129,.2)}.sh-date{text-align:center}
+.sh-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line);font-size:13px}
+.sh-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.sh-wrap button,.sh-wrap .msb,.sh-wrap .hxg{background:#10B981!important;border:1px solid #059669!important;color:#04261b!important;border-radius:10px;min-height:34px!important;padding:2px 14px!important;margin:0;font:inherit;font-weight:700;cursor:pointer;box-shadow:none!important;width:auto}
+.sh-wrap .sh-btn,.sh-wrap>.hxg{width:100%}
+.sh-list{display:grid;gap:6px}.sh-wrap .sh-actions button.msb.msb.msb[data-a]{background:#10B981!important;border-color:#059669!important;color:#04261b!important}
+:is(.sh-wrap,.sh-edit) .fb{display:flex!important;align-items:center;gap:8px;margin:0 0 0!important;min-height:0!important;height:40px;padding:4px!important;border:1.5px solid rgba(16,185,129,.45)!important;border-radius:12px!important;background:#fff!important;box-sizing:border-box;box-shadow:0 2px 6px rgba(6,78,59,.08)}
+:is(.sh-wrap,.sh-edit) .fb>label{position:static!important;transform:none!important;flex:0 0 auto;width:auto!important;margin:0!important;padding:0 10px!important;height:100%;display:flex!important;align-items:center!important;justify-content:center;padding-top:0!important;padding-bottom:0!important;border-radius:8px;background:#10B981!important;color:#04261b!important;font-size:12px!important;font-weight:700;white-space:nowrap;line-height:30px!important;line-height:29px!important;display:block!important;text-align:center;align-self:stretch;padding-top:0!important;top:auto!important}
+:is(.sh-wrap,.sh-edit) .fb>:is(input,select){flex:1;min-width:0;width:auto!important;height:100%!important;min-height:0!important;border:0!important;background-color:transparent!important;box-shadow:none!important;color:#06261c!important;padding:0 6px!important;margin:0!important;outline:0}
+:is(.sh-wrap,.sh-edit) .fb:focus-within{border-color:#059669!important;box-shadow:0 0 0 3px rgba(16,185,129,.25)!important}
+:is(.sh-wrap,.sh-edit) .fb.fb>:is(input,select):is(:focus,:focus-visible){outline:none!important;border:0!important;box-shadow:none!important}
+.sh-edit .fb{margin-bottom:8px!important}
+.sh-wrap .sh-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.sh-holder.unknown{border-style:dashed;border-color:#f59e0b}
 .payroll-form:has(#pr_rate:not([hidden])) :is(.pay-grid>:has(#pr_work_days,#pr_resp,#pr_ot),#pr_checks){display:none!important}
 </style>
 <style id="v240-accounting-ui">
@@ -2078,7 +2088,7 @@ if(H.pending())H.askPending(go);else go()},true);
 <script src="payroll-core.js"></script>
 <script>
 (async()=>{
-{const st0=window.scrollTo.bind(window);window.scrollTo=function(a,b){let t=0;if(a&&typeof a==='object')t=a.top||0;else t=b||0;const bd=document.body;if(bd&&document.body.classList.contains('platform-desktop')&&getComputedStyle(bd).overflowY!=='visible'){bd.scrollTop=t}else st0.apply(window,arguments)}} const $=i=>document.getElementById(i),APP_VER='3.2.1',SCHEMA_ID='MADRASEYAR-DATA-3',ACCT_VER=3,RETIRED_KEYS=new Set(['ar','salary_pay','ins_pay','tax_pay','oth_pay','student_credit']),MOBILE_ED=document.documentElement.dataset.edition==='mobile';
+{const st0=window.scrollTo.bind(window);window.scrollTo=function(a,b){let t=0;if(a&&typeof a==='object')t=a.top||0;else t=b||0;const bd=document.body;if(bd&&document.body.classList.contains('platform-desktop')&&getComputedStyle(bd).overflowY!=='visible'){bd.scrollTop=t}else st0.apply(window,arguments)}} const $=i=>document.getElementById(i),APP_VER='3.2.3',SCHEMA_ID='MADRASEYAR-DATA-3',ACCT_VER=3,RETIRED_KEYS=new Set(['ar','salary_pay','ins_pay','tax_pay','oth_pay','student_credit']),MOBILE_ED=document.documentElement.dataset.edition==='mobile';
 /* School logo (optional). Kept inside the school data, so backups carry it to other devices; a local copy lets the splash and login screens show it before sign-in. */
 function applyLogo(custom){document.querySelectorAll('.applogo,.brand-img,#lg img,#splash img').forEach(img=>{if(!img.dataset.def)img.dataset.def=img.getAttribute('src')||'';const def=img.classList.contains('applogo')?(MOBILE_ED?'brand-logo.png':'header-logo.png'):img.dataset.def,want=custom||def;img.classList.toggle('schlogo',!!custom);if(img.getAttribute('src')!==want)img.setAttribute('src',want)})}
 function syncLogo(){const u=(S&&S.logo)||'';try{if(u)localStorage.setItem('ms_logo',u);else localStorage.removeItem('ms_logo')}catch(e){}applyLogo(u)}
@@ -2642,13 +2652,13 @@ const restPct=()=>Math.round((100-(S.holders||[]).reduce((a,x)=>a+Number(x.pct),
 function holderRows(){const R=holderReport(),rest=restPct();if(rest>0){const share=Math.round(R.net*rest/100);R.rows.push({id:'',name:UNKNOWN,pct:rest,share,drawn:0,remaining:share})}return R}
 function holdersPanel(){
   const H=S.holders||[],R=holderRows(),rest=restPct(),adm=HX.isAdmin()&&!MOBILE_ED,today=ds(todayJ());
-  const card=(t,body)=>'<section class="sh-card"><h4>'+t+'</h4><div class="sh-grid">'+body+'</div></section>';
+  const card=(t,body)=>'<details class="sh-card"><summary>'+t+'</summary><div class="sh-grid">'+body+'</div></details>';
   const holder=r=>{const x=H.find(h=>h.id===r.id),list=R.draws.filter(d=>x&&d.holder===r.id);
-    return '<article class="sh-holder'+(x?'':' unknown')+'"><details><summary><i>'+esc(x?r.name.charAt(0):'؟')+'</i><span><b>'+esc(r.name)+'</b><small>'+(x?'کد ملی: '+(x.nid?shFa(x.nid):'ثبت نشده'):'سهم تعیین‌تکلیف‌نشده مدرسه')+'</small></span><em>'+fa(r.pct)+'٪</em>'+(x?'<span class="sh-total"><small>جمع برداشت‌ها</small><b>'+money(r.drawn)+'</b></span>':'')+'</summary>'
-    +(x?(list.length?list.map(d=>'<div class="sh-draw"><span>'+shFa(d.d)+'</span><b>'+money(d.amount)+' ریال</b><button class="msb" data-a="holder-doc" data-id="'+d.no+'">سند '+fa(d.no)+'</button></div>').join(''):'<p class="hint">در این دوره برداشتی ثبت نشده است.</p>'):'<p class="hint">برای سهامدار نامشخص برداشت ثبت نمی‌شود.</p>')+'</details>'
-    +'<div class="sh-stats"><span><small>سهم از سود</small><b>'+money(r.share)+'</b></span><span><small>'+(r.remaining<0?'بدهکار به مدرسه':'قابل پرداخت')+'</small><b>'+money(Math.abs(r.remaining))+'</b></span></div>'
-    +(x&&adm?'<div class="sh-actions"><button class="msb" data-a="holder-edit" data-id="'+esc(r.id)+'">✎ ویرایش</button><button class="msb sh-del" data-a="holder-del" data-id="'+esc(r.id)+'">🗑 حذف</button></div>':'')+'</article>'};
-  return '<div class="sh-wrap"><div class="sh-hero"><small>درآمد خالص دوره (ریال)</small><b>'+money(R.net)+'</b><div class="sh-bar"><span style="width:'+Math.min(100,100-rest)+'%"></span></div><small>'+fa(Math.round((100-rest)*100)/100)+'٪ سهام تعیین شده است</small></div>'
+    return '<details class="sh-holder'+(x?'':' unknown')+'"><summary><b>'+esc(r.name)+'</b><em>'+fa(r.pct)+'٪</em>'+(x?'<span class="sh-total">برداشت: '+money(r.drawn)+'</span>':'')+'</summary>'
+    +'<div class="sh-line"><span>کد ملی</span><b>'+(x?(x.nid?shFa(x.nid):'ثبت نشده'):'—')+'</b></div><div class="sh-line"><span>سهم از سود</span><b>'+money(r.share)+'</b></div><div class="sh-line"><span>'+(r.remaining<0?'بدهکار به مدرسه':'قابل پرداخت')+'</span><b>'+money(Math.abs(r.remaining))+'</b></div>'
+    +(x?(list.length?list.map(d=>'<div class="sh-line"><span>برداشت '+shFa(d.d)+'</span><b>'+money(d.amount)+'</b><button class="msb" data-a="holder-doc" data-id="'+d.no+'">سند '+fa(d.no)+'</button></div>').join(''):'<p class="hint">برداشتی در این دوره نیست.</p>'):'<p class="hint">برای سهامدار نامشخص برداشت ثبت نمی‌شود.</p>')
+    +(x&&adm?'<div class="sh-actions"><button class="msb" data-a="holder-edit" data-id="'+esc(r.id)+'">✎ ویرایش</button><button style="background:#10B981!important;border-color:#059669!important;color:#04261b!important" class="msb" data-a="holder-del" data-id="'+esc(r.id)+'">🗑 حذف</button></div>':'')+'</details>'};
+  return '<div class="sh-wrap"><div class="sh-hero"><div><small>درآمد خالص دوره (ریال)</small><b>'+money(R.net)+'</b></div><div class="sh-bar"><span style="width:'+Math.min(100,100-rest)+'%"></span></div><small>'+fa(Math.round((100-rest)*100)/100)+'٪ سهام تعیین شده</small></div>'
   +(rest>0?'<div class="sh-warn" role="alert">⚠ '+fa(rest)+' درصد باقی‌مانده سهام مدرسه را تعیین تکلیف نمایید.</div>':'')
   +(adm?card('➕ سهامدار جدید',fld('نام','<input id="sh_fn">')+fld('نام خانوادگی','<input id="sh_ln">')+fld('کد ملی','<input id="sh_nid" inputmode="numeric" maxlength="10" dir="ltr">')+fld('درصد سهم','<input id="sh_pct" inputmode="decimal">')+'<button class="sh-btn" data-a="holder-save">ثبت سهامدار</button>'):'')
   +(adm&&H.length?card('💳 برداشت علی‌الحساب',fld('سهامدار','<select id="sd_h">'+H.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select>')+fld('مبلغ (ریال)','<input class="mny" id="sd_a" inputmode="numeric">')+fld('از حساب','<select id="sd_acc">'+accountOptions('bank')+'</select>')+fld('تاریخ برداشت',shInput('sd_d',today))+fld('توضیح (اختیاری)','<input id="sd_n">')+'<button class="sh-btn" data-a="holder-draw">ثبت برداشت</button>'):'')
@@ -2673,7 +2683,7 @@ function holderAction(a,id){
   if(a==='holder-del'){if(holderDraws().some(d=>d.holder===id&&d.amount))return toast('برای این سهامدار برداشت ثبت شده و قابل حذف نیست.');
     return pwGate('برای حذف سهامدار «'+h.name+'»، رمز عبور را وارد کنید.',()=>{S.holders=S.holders.filter(x=>x!==h);done()})}
   pwGate('برای ویرایش سهامدار، رمز عبور را وارد کنید.',()=>{const n=h.fn==null?splitName(h.name):[h.fn,h.ln];
-    const o=modal('<h3>ویرایش سهامدار</h3>'+fld('نام','<input id="he_fn" value="'+esc(n[0])+'">')+fld('نام خانوادگی','<input id="he_ln" value="'+esc(n[1])+'">')+fld('کد ملی','<input id="he_nid" dir="ltr" maxlength="10" value="'+esc(h.nid||'')+'">')+fld('درصد سهم','<input id="he_pct" inputmode="decimal" value="'+h.pct+'">')+'<p class="hxm" id="mm"></p><button class="hxb" id="mok">ذخیره</button><button class="hxg btn-cancel" id="mno">انصراف</button>');
+    const o=modal('<div class="sh-edit"><h3>ویرایش سهامدار</h3>'+fld('نام','<input id="he_fn" value="'+esc(n[0])+'">')+fld('نام خانوادگی','<input id="he_ln" value="'+esc(n[1])+'">')+fld('کد ملی','<input id="he_nid" dir="ltr" maxlength="10" value="'+esc(h.nid||'')+'">')+fld('درصد سهم','<input id="he_pct" inputmode="decimal" value="'+h.pct+'">')+'<p class="hxm" id="mm"></p><button class="hxb" id="mok">ذخیره</button><button class="hxg btn-cancel" id="mno">انصراف</button></div>');
     Q(o,'#mno').onclick=()=>o.remove();Q(o,'#mok').onclick=()=>{const v=read(s=>Q(o,s),'he_'),bad=check(v,h.id);if(bad)return Q(o,'#mm').textContent=bad;Object.assign(h,v);o.remove();done()}});
 }
 function payPanel(id){return id==='shares'?holdersPanel():id==='monthly'?payrollForm():id==='slips'?payrollList():id==='base'?annualPayHtml():payListsPanel(id)}
