@@ -11,7 +11,7 @@ const http = require('node:http');
 app.commandLine.appendSwitch('no-proxy-server');
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
-let backend, win, cachedHardwareId=null;
+let backend, win, cachedHardwareId=null, quitting=false;
 const REG_KEY='HKCU\\Software\\Schoolyar';
 function readRegistryValue(name){try{const out=execFileSync('reg',['query',REG_KEY,'/v',name],{encoding:'utf8',timeout:3000,windowsHide:true});const m=out.match(new RegExp(name+'\\s+REG_SZ\\s+(\\d+)','i'));return m?Number(m[1]):0}catch(_){return 0}}
 function writeRegistryValue(name,value){try{execFileSync('reg',['add',REG_KEY,'/v',name,'/t','REG_SZ','/d',String(value),'/f'],{stdio:'ignore',timeout:3000,windowsHide:true})}catch(_){}}
@@ -28,6 +28,13 @@ function persistLicense(s,force){const key=lic.stateKey(hardwareId()),stored=lic
 function getState(fresh){const now=Date.now();if(!fresh&&licenseCache&&now-licenseCache.at<5000)return licenseCache.s;const key=lic.stateKey(hardwareId());const copies=stateFiles().map(readCopy).concat([readRegistryText('State')||null]);const s=lic.merge({copies,legacy:{trialStart:readRegistryValue('TrialStart'),lastSeen:readRegistryValue('LastSeen')},now,floor:clockFloor(),key});persistLicense(s,false);licenseCache={at:now,s};return s}
 function publicLicenseState(){const s=getState(true),payload=s.licenseCode?verifyLicenseCode(s.licenseCode):null;return {trialStart:s.trialStart,trialEnd:s.trialEnd,lastSeen:s.lastSeen,effectiveNow:s.effectiveNow,lastNoticeDate:s.lastNoticeDate||'',clockRollback:s.rollback,rollback:s.rollback,tamper:s.tamper,trialActive:s.trialActive,licenseCode:s.licenseCode||'',status:lic.statusOf(s,!!payload)}}
 function verifyLicenseCode(code){try{const p=String(code||'').trim().split('.');if(p.length!==2)return null;const payloadBytes=Buffer.from(p[0].replace(/-/g,'+').replace(/_/g,'/'),'base64'),sig=Buffer.from(p[1].replace(/-/g,'+').replace(/_/g,'/'),'base64'),payload=JSON.parse(payloadBytes.toString('utf8'));const key=crypto.createPublicKey({key:{"kty":"RSA","n":"tWJZ4TqwHMCc6p80QoHbtCFYHosh1uvgOTdDHsk0VjVoI-gCyWHJLPYG6iyOe1u2DaNrgPTryGrlQmKai3KmLHdS18CsFT0Bi3-PXzBuCZMoTittE4REC5f7sk-bYP2GktNHalHULXvn97QsFvnl0GBmgxNU5Z0qawbNl0b3QEQNu_Q7mAk6OIfN94JggbQiw87vsXnf8soLj5Y4Nw8Qfm9hwbms3BDcCS51lDVyDWRCCWoKuo0H9kxbIVxcdgQ7bLWbD4Ez77AVCJNpSJsx8jPz2vMtyXgu3kO5WDbTYve8vPIReX-2lVmma_6AtEihGkTMGaUcMnB4c0Rlyn7-yw","e":"AQAB"},format:'jwk'});if(!crypto.verify('RSA-SHA256',payloadBytes,key,sig))return null;if(payload.product!=='schoolyar'||payload.v!==1||String(payload.deviceId||'').toUpperCase()!==hardwareId())return null;const today=lic.localDay(getState().effectiveNow);if(!/^\d{4}-\d{2}-\d{2}$/.test(payload.from)||!/^\d{4}-\d{2}-\d{2}$/.test(payload.to)||payload.from>payload.to||today<payload.from||today>payload.to)return null;return payload}catch(_){return null}}
+/* نسخهٔ موازی پایگاه رمزدار (آزمایشی). بارگذاری تنبل: خرابی درایور نباید برنامه را از کار بیندازد. */
+let shadow=null,shadowNext=null;
+function runShadow(){const job=shadowNext;shadowNext=null;if(!job)return;
+  try{if(!shadow)shadow=require('./data/shadow.cjs').createShadow({Database:require('better-sqlite3-multiple-ciphers'),dir:app.getPath('userData')});shadow.save(job.data,job.key)}
+  catch(e){try{fs.appendFileSync(path.join(app.getPath('userData'),'schoolyar-shadow.log'),new Date().toISOString()+' LOAD ERROR '+(e.code||e.name)+'\n')}catch(_){}}}
+ipcMain.handle('schoolyar:shadow-save',(_e,data,key)=>{const k=Buffer.from(String(key||''),'base64');if(k.length!==32||!data)return false;
+  const idle=!shadowNext;shadowNext={data,key:k};if(idle)setTimeout(runShadow,1500);return true});
 ipcMain.handle('schoolyar:hardware-id',()=>hardwareId());
 ipcMain.handle('schoolyar:quit',()=>{app.quit();return true});
 // Voice typing: Electron has no Google speech service, so press Windows' built-in dictation shortcut (Win+H).
@@ -75,7 +82,10 @@ function waitForServer(url, tries=60){return new Promise((resolve,reject)=>{let 
 async function createWindow(){
  const serverFile=app.isPackaged?path.join(process.resourcesPath,'app.asar.unpacked','server.js'):path.join(__dirname,'server.js');
  const dbPath=path.join(app.getPath('userData'),'schoolyar.sqlite');
- backend=fork(serverFile,[],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',SETIA_WEB_ROOT:app.getAppPath(),SCHOOLYAR_DB_PATH:dbPath,SETIA_PROVIDER:process.env.SETIA_PROVIDER||'auto'},stdio:'inherit'});
+ let restarts=0;
+ const startBackend=()=>{backend=fork(serverFile,[],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',SETIA_WEB_ROOT:app.getAppPath(),SCHOOLYAR_DB_PATH:dbPath,SETIA_PROVIDER:process.env.SETIA_PROVIDER||'auto'},stdio:'inherit'});
+   backend.on('exit',()=>{if(!quitting&&restarts++<5)setTimeout(startBackend,1000)})};
+ startBackend();
  const wa=screen.getPrimaryDisplay().workAreaSize;
  win=new BrowserWindow({width:Math.max(900,wa.width),height:Math.max(650,wa.height),minWidth:900,minHeight:650,fullscreen:false,autoHideMenuBar:true,backgroundColor:'#C3D7CA',webPreferences:{preload:path.join(app.getAppPath(),'electron-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,devTools:!app.isPackaged}});
  win.maximize(); /* maximised, never full screen: the Windows title bar with minimise / maximise / close stays visible at all times */
@@ -91,6 +101,11 @@ async function createWindow(){
  win.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('http://127.0.0.1:'+port)){e.preventDefault();openExt(url)}});
  win.on('closed',()=>win=null);
 }
-app.whenReady().then(()=>{Menu.setApplicationMenu(null);return createWindow()}).catch(err=>{console.error(err);app.quit()});
-app.on('window-all-closed',()=>{if(backend)backend.kill();if(process.platform!=='darwin')app.quit()});
-app.on('before-quit',()=>{if(backend)backend.kill()});
+/* A second copy would share the first one's save service and lose it when the first is closed, so only one copy may run. */
+if(!app.requestSingleInstanceLock())app.quit();
+else{
+  app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus()}});
+  app.whenReady().then(()=>{Menu.setApplicationMenu(null);return createWindow()}).catch(err=>{console.error(err);app.quit()});
+}
+app.on('window-all-closed',()=>{quitting=true;if(backend)backend.kill();if(process.platform!=='darwin')app.quit()});
+app.on('before-quit',()=>{quitting=true;if(backend)backend.kill()});
