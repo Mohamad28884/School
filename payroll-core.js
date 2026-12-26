@@ -36,7 +36,9 @@
   function calculate(input){
     const e=input.employee;
     if(!e||e.active===false)return {error:'ابتدا یک کارمند فعال انتخاب کنید.'};
-    const p=profile(e),year=number(input.year),month=number(input.month),ot=number(input.overtime),otherDed=number(input.otherDed),monthDays=number(input.monthDays),workingDays=number(input.workingDays);
+    const p=profile(e);
+    if(p.basis==='hourly'){p.responsibility=0;input=Object.assign({},input,{items:[],selected:[],overtime:0,otherDed:0,workingDays:input.monthDays});}
+    const year=number(input.year),month=number(input.month),ot=number(input.overtime),otherDed=number(input.otherDed),monthDays=number(input.monthDays),workingDays=number(input.workingDays);
     if(!Number.isInteger(year)||year<1300||year>1600||!Number.isInteger(month)||month<1||month>12)return {error:'ماه و سال شمسی را صحیح وارد کنید.'};
     if(!Number.isInteger(monthDays)||monthDays<29||monthDays>31||!Number.isInteger(workingDays)||workingDays<1||workingDays>monthDays)return {error:'روزهای کارکرد باید از ۱ تا تعداد روزهای همین ماه باشد.'};
     if(!Number.isFinite(p.base)||p.base<=0)return {error:'حقوق پایه این کارمند ثبت نشده است؛ در «اطلاعات حقوقی کارمند» مبلغ حقوق پایه را ثبت کنید.'};
