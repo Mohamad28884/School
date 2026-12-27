@@ -2088,7 +2088,7 @@ if(H.pending())H.askPending(go);else go()},true);
 <script src="payroll-core.js"></script>
 <script>
 (async()=>{
-{const st0=window.scrollTo.bind(window);window.scrollTo=function(a,b){let t=0;if(a&&typeof a==='object')t=a.top||0;else t=b||0;const bd=document.body;if(bd&&document.body.classList.contains('platform-desktop')&&getComputedStyle(bd).overflowY!=='visible'){bd.scrollTop=t}else st0.apply(window,arguments)}} const $=i=>document.getElementById(i),APP_VER='4.0.1',SCHEMA_ID='MADRASEYAR-DATA-3',ACCT_VER=3,RETIRED_KEYS=new Set(['ar','salary_pay','ins_pay','tax_pay','oth_pay','student_credit']),MOBILE_ED=document.documentElement.dataset.edition==='mobile';
+{const st0=window.scrollTo.bind(window);window.scrollTo=function(a,b){let t=0;if(a&&typeof a==='object')t=a.top||0;else t=b||0;const bd=document.body;if(bd&&document.body.classList.contains('platform-desktop')&&getComputedStyle(bd).overflowY!=='visible'){bd.scrollTop=t}else st0.apply(window,arguments)}} const $=i=>document.getElementById(i),APP_VER='4.0.2',SCHEMA_ID='MADRASEYAR-DATA-3',ACCT_VER=3,RETIRED_KEYS=new Set(['ar','salary_pay','ins_pay','tax_pay','oth_pay','student_credit']),MOBILE_ED=document.documentElement.dataset.edition==='mobile';
 /* School logo (optional). Kept inside the school data, so backups carry it to other devices; a local copy lets the splash and login screens show it before sign-in. */
 function applyLogo(custom){document.querySelectorAll('.applogo,.brand-img,#lg img,#splash img').forEach(img=>{if(!img.dataset.def)img.dataset.def=img.getAttribute('src')||'';const def=img.classList.contains('applogo')?(MOBILE_ED?'brand-logo.png':'header-logo.png'):img.dataset.def,want=custom||def;img.classList.toggle('schlogo',!!custom);if(img.getAttribute('src')!==want)img.setAttribute('src',want)})}
 function syncLogo(){const u=(S&&S.logo)||'';try{if(u)localStorage.setItem('ms_logo',u);else localStorage.removeItem('ms_logo')}catch(e){}applyLogo(u)}
@@ -2599,18 +2599,19 @@ function monthlyPayChecks(employee){
  });
  return '<div class="pay-checks"><h4>برای این فیش چه مواردی حساب شود؟</h4><p class="hint">ردیف اول مزایا و ردیف دوم کسورات است. تیک هر مورد را بزنید یا بردارید؛ تنظیمات سالانه تغییر نمی‌کند.</p><table class="pay-choice-table pay-two-row-table"><tbody>'+rows.join('')+'</tbody></table><p class="hint">با انتخاب «بیمه»، سهم کارمند از حقوق کم می‌شود و سهم مدرسه و بیمه بیکاری مطابق تنظیمات سالانه جدا محاسبه می‌شوند؛ از حقوق کارمند کم نمی‌شوند.</p></div>';
 }
+function payBaseLabel(basis){return basis==='hourly'?'دستمزد (ریال)':'حقوق پایه / دستمزد (ریال)'}
 function payrollForm(x){
   x=x||{};const e=SchoolPayroll.selectEmployee(S.staff,x.emp||payEmployeeId),p=SchoolPayroll.profile(e),d=x.d?parseD(x.d)||todayJ():todayJ();payEmployeeId=e?e.id:'';
-  return '<div class="payroll-form card2"><div class="pay-grid">'
+  return '<div class="payroll-form card2'+(p.basis==='hourly'?' is-hourly':'')+'"><div class="pay-grid">'
   +fld('کارمند','<select id="pr_emp">'+(e?'':'<option value="">کارمند فعالی ثبت نشده است</option>')+S.staff.filter(a=>a.active!==false).map(a=>'<option value="'+esc(a.id)+'"'+(e&&a.id===e.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>')
   +fld('ماه حقوق','<select id="pr_m">'+MN.map((m,i)=>'<option value="'+(i+1)+'"'+(i+1===d[1]?' selected':'')+'>'+m+'</option>').join('')+'</select>')
   +fld('سال شمسی','<input id="pr_y" inputmode="numeric" value="'+d[0]+'">')
   +'<div id="pr_hours_box"'+(p.basis==='hourly'?'':' hidden')+'>'+fld('ساعت کارکرد این ماه','<input id="pr_hours" inputmode="decimal" value="'+(x.hours||'')+'">')+'</div>'
   +fld('روزهای کارکرد این ماه','<input id="pr_work_days" inputmode="numeric" value="'+(x.workingDays||dim(d[0],d[1]))+'">')
-  +fld('حقوق پایه / دستمزد (ریال)','<input id="pr_base" value="'+money(p.base*(p.basis==='hourly'?(x.hours||0):p.basis==='daily'?dim(d[0],d[1]):p.basis==='monthly'?1:dim(d[0],d[1])/30))+'" readonly>')
+  +fld('<span id="pr_base_l">'+payBaseLabel(p.basis)+'</span>','<input id="pr_base" value="'+money(p.base*(p.basis==='hourly'?(x.hours||0):p.basis==='daily'?dim(d[0],d[1]):p.basis==='monthly'?1:dim(d[0],d[1])/30))+'" readonly>')
   +'<p class="hint pay-wide" id="pr_rate"'+(p.basis==='hourly'?'':' hidden')+'>نرخ هر ساعت: '+money(p.base)+' ریال — دستمزد = ساعت × نرخ</p>'
   +fld('حق مسئولیت از پرونده (ریال)','<input id="pr_resp" value="'+money(p.responsibility)+'" readonly>')
-  +fld('اضافه‌کاری / حق‌التدریس (ریال)','<input class="mny" id="pr_ot" inputmode="numeric" autocomplete="off" value="'+(x.overtime?money(x.overtime):'')+'">')
+  +fld('اضافه‌کاری (ریال)','<input class="mny" id="pr_ot" inputmode="numeric" autocomplete="off" value="'+(x.overtime?money(x.overtime):'')+'">')
   +fld('پرداخت خالص از حساب','<select id="pr_method">'+accountOptions('bank')+'</select>')
   +'<div class="pay-wide">'+fld('تاریخ پرداخت',dateHTML('pr_pd'))+'</div>'
   +'<div class="pay-edit-cell"><button class="msb" data-a="payroll-employee-edit"'+(!e?' disabled':'')+'>ویرایش اطلاعات حقوقی این کارمند</button></div></div>'
@@ -2620,7 +2621,7 @@ function payrollForm(x){
 function syncPayrollEmployee(resetChecks){
  const select=$('pr_emp');if(!select)return;
  const e=stf(select.value),p=SchoolPayroll.profile(e);payEmployeeId=e?e.id:'';
- const days=SchoolPayroll.number($('pr_month_days').value),work=SchoolPayroll.number($('pr_work_days').value);const hr=p.basis==='hourly';const hb=$('pr_hours_box'),rt=$('pr_rate'),hi=$('pr_hours');if(hb)hb.hidden=!hr;if(rt){rt.hidden=!hr;rt.textContent='نرخ هر ساعت: '+money(p.base)+' ریال — دستمزد = ساعت × نرخ'}if(resetChecks&&hi)hi.value='';$('pr_base').value=money(p.base*(hr?SchoolPayroll.number(hi&&hi.value)||0:p.basis==='daily'?work:p.basis==='monthly'?work/days:work/30));$('pr_resp').value=money(p.responsibility*work/days);
+ const days=SchoolPayroll.number($('pr_month_days').value),work=SchoolPayroll.number($('pr_work_days').value);const hr=p.basis==='hourly';const bl=$('pr_base_l'),pf=select.closest&&select.closest('.payroll-form');if(bl)bl.textContent=payBaseLabel(p.basis);if(pf)pf.classList.toggle('is-hourly',hr);const hb=$('pr_hours_box'),rt=$('pr_rate'),hi=$('pr_hours');if(hb)hb.hidden=!hr;if(rt){rt.hidden=!hr;rt.textContent='نرخ هر ساعت: '+money(p.base)+' ریال — دستمزد = ساعت × نرخ'}if(resetChecks&&hi)hi.value='';$('pr_base').value=money(p.base*(hr?SchoolPayroll.number(hi&&hi.value)||0:p.basis==='daily'?work:p.basis==='monthly'?work/days:work/30));$('pr_resp').value=money(p.responsibility*work/days);
  
  if(resetChecks){$('pr_checks').innerHTML=monthlyPayChecks(e);$('pr_ot').value='';{const pd=$('pr_ded');if(pd)pd.value=''}$('pr_msg').textContent='';}
 }
@@ -3091,6 +3092,20 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.id==='payGroup'&&d.
 document.addEventListener('change',e=>{});
 
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='pr_work_days'||t.id==='pr_hours')syncPayrollEmployee(false);if(t.id==='stq'){stuQ=t.value;stList()}else if(t.id==='dsq'){const q=t.value,caret=t.selectionStart;dashQ=q;dashSel=null;openS.clear();rDash();const q0=$('dsq');if(q0){q0.focus({preventScroll:true});const p=Math.min(caret==null?q.length:caret,q.length);try{q0.setSelectionRange(p,p)}catch(_){}}}else if(t.id==='bq'){bf.q=t.value;bList()}else if(t.id==='rq'){const s=selSid&&stu(selSid);if(s&&t.value!==s.name){selSid=null;$('rsel').innerHTML=''}rres()}});
+function visualTabOrder(box){
+  const els=[...box.querySelectorAll('input,select,textarea,button')].filter(e=>!e.disabled&&e.type!=='hidden'&&e.tabIndex>=0&&e.getClientRects().length);
+  const groups=new Map();els.forEach(e=>{const g=e.id==='mx'?'close':e.closest('section')||e.closest('.fm-foot,.staff-edit-actions')||e.parentElement;if(!groups.has(g))groups.set(g,[]);groups.get(g).push({e,r:e.getBoundingClientRect()})});
+  const order=[];[...groups].sort((a,b)=>(a[0]==='close')-(b[0]==='close')).forEach(([,list])=>{const mid=x=>x.r.top+x.r.height/2,rows=[];list.sort((a,b)=>mid(a)-mid(b)).forEach(x=>{const row=rows[rows.length-1];if(row&&mid(x)-mid(row[0])<18)row.push(x);else rows.push([x])});rows.forEach(row=>row.sort((a,b)=>b.r.right-a.r.right).forEach(x=>order.push(x.e)))});
+  return order;
+}
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Tab'||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+  const box=[...document.querySelectorAll('.fm-student,.fm-staff')].pop();
+  if(!box||(ev.target!==document.body&&!box.contains(ev.target)))return;
+  const order=visualTabOrder(box);if(!order.length)return;
+  const i=order.indexOf(ev.target),next=i<0?(ev.shiftKey?order.length-1:0):(i+(ev.shiftKey?-1:1)+order.length)%order.length;
+  ev.preventDefault();order[next].focus();
+},true);
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pr_emp')syncPayrollEmployee(true);if(t.id==='pr_m'||t.id==='pr_y'){const yy=SchoolPayroll.number($('pr_y').value),mm=SchoolPayroll.number($('pr_m').value);if(yy>=1300&&yy<=1600&&mm>=1&&mm<=12){$('pr_month_days').value=dim(yy,mm);$('pr_work_days').value=dim(yy,mm);syncPayrollEmployee(false)}}if(t.classList&&t.classList.contains('pay-type')){const row=t.closest('tr'),type=t.value,vi=row.querySelector('.pay-value');row.querySelector('.pay-unit').textContent=payUnit({type});if(type==='percent'){vi.classList.remove('mny');vi.value='';row.querySelector('.pay-base').value=PAY_BASE_FIXED[row.dataset.payRow]||'base'}else{vi.classList.add('mny');vi.value=''}}if(t.id==='bcl'){bf.cl=t.value;bList()}if(t.id==='bn'){bf.n=+t.value;bList()}if(t.id==='rhs'){RH.v=t.value;rRep()}if(t.id==='rty'){txType=t.value;$('rindiv').hidden=txType!=='i';$('rgrp').hidden=txType!=='g';if(txType==='g'){gSync();gList()}}if(t.id==='xh'||t.id==='rmd')syncPay();if(t.id==='gstg'||t.id==='ggr'){gSync();gList()}if(t.id==='gcl')gList();if(t.classList&&t.classList.contains('gsc'))gBtn();if(t.id==='et'){const r=t.closest('.xf');if(r){const cur=r.querySelector('.cur'),pay=r.querySelector('.pay');if(cur)cur.hidden=t.value==='p';if(pay)pay.hidden=t.value!=='p'}}if(t.closest&&t.closest('#t_reports')&&/^rp|^rps$/.test(t.id)){if(t.id==='rpt')RP.t=t.value;if(t.id==='rpy')RP.y=+t.value;if(t.id==='rpm')RP.m=+t.value;if(t.id==='rps')RP.s=+t.value;rRep()}if(t.classList&&t.classList.contains('bc')){t.checked?bsel.add(t.value):bsel.delete(t.value)}
  if(t.closest&&t.closest('#rpa,#rpb')){RP.a=getD($('rpa'));RP.b=getD($('rpb'));rRep()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tb],[data-a]');if(!b||b.closest('.hxo'))return;if(b.dataset.tb){if(b.dataset.tb==='reports'){const nav=$('nav-report-links');if(tab==='reports'&&nav)nav.open=!nav.open;else if(nav)nav.open=true}if(b.dataset.tb==='pay')payView='';tab=b.dataset.tb;render();window.scrollTo(0,0);return}
@@ -3624,5 +3639,14 @@ html[data-edition="mobile"] .tb-adv{display:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .sh-wrap:not(#_):not(#__) .sh-hero small{color:#0b3a8f!important;font-weight:900!important;font-size:14px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .sh-wrap:not(#_):not(#__) .sh-who{white-space:nowrap}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .sh-wrap:not(#_):not(#__) .sh-nid{font-weight:600;color:#52685e}
+</style>
+<style id="payroll-v402">
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_) .pay-wide .dt{gap:0!important;height:36px;box-sizing:border-box;direction:rtl;border:1px solid #cddbd3;border-radius:12px;background:#fff;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_) .pay-wide .dt:focus-within{border-color:#0f9f8c}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_) .pay-wide .dt select{height:34px!important;min-height:34px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background-color:transparent!important;text-align:right}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_) .pay-wide .dt select+select{border-inline-start:1px solid #e3ebe6!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_) #pr_method{text-align:right}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_).is-hourly #pr_rate{grid-column:1/-1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #s_pay .payroll-form:not(#_).is-hourly .pay-edit-cell{grid-column:-3/-1}
 </style>
 </body></html>
