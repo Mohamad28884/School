@@ -37,7 +37,17 @@
     const e=input.employee;
     if(!e||e.active===false)return {error:'ابتدا یک کارمند فعال انتخاب کنید.'};
     const p=profile(e);
-    if(p.basis==='hourly'){p.responsibility=0;input=Object.assign({},input,{items:[],selected:[],overtime:0,otherDed:0,workingDays:input.monthDays});}
+    let insuranceDays=0;
+    if(p.basis==='hourly'){
+      p.responsibility=0;
+      const sel=input.selected||[],insure=e.insured!==false&&sel.includes('ei'),ids=insure?['ei','er','eu']:[];
+      if(insure){
+        const max=number(input.monthDays),auto=Math.min(Math.ceil(number(input.hours)),max);
+        insuranceDays=input.insuranceDays==null||input.insuranceDays===''?auto:number(input.insuranceDays);
+        if(number(input.hours)>0&&!(Number.isInteger(insuranceDays)&&insuranceDays>=1&&insuranceDays<=max))return {error:'تعداد روز بیمه باید از ۱ تا تعداد روزهای همین ماه باشد.'};
+      }
+      input=Object.assign({},input,{items:(input.items||[]).filter(x=>ids.includes(x.id)),selected:sel.filter(x=>ids.includes(x)),overtime:0,otherDed:0,workingDays:insuranceDays||input.monthDays});
+    }
     const year=number(input.year),month=number(input.month),ot=number(input.overtime),otherDed=number(input.otherDed),monthDays=number(input.monthDays),workingDays=number(input.workingDays);
     if(!Number.isInteger(year)||year<1300||year>1600||!Number.isInteger(month)||month<1||month>12)return {error:'ماه و سال شمسی را صحیح وارد کنید.'};
     if(!Number.isInteger(monthDays)||monthDays<29||monthDays>31||!Number.isInteger(workingDays)||workingDays<1||workingDays>monthDays)return {error:'روزهای کارکرد باید از ۱ تا تعداد روزهای همین ماه باشد.'};
@@ -88,7 +98,7 @@
     if(manualDed)deductions.push({id:'manual',title:'سایر کسورات این ماه',value:manualDed,type:'fixed'});
     const totalDed=deductions.reduce((a,x)=>a+x.value,0),net=gross-totalDed;
     if(![gross,totalDed,employerInsurance,unemploymentInsurance].every(Number.isSafeInteger)||net<0)return {error:'جمع کسورات از حقوق و مزایا بیشتر است یا مبلغ معتبر نیست.'};
-    return {emp:e.id,year,month,monthDays,workingDays,base,responsibility,overtime,otherDed:manualDed,otherPayable:manualDed+supplement,allowances,deductions,gross,totalDed,net,insuredBase,nonInsuredBase,taxableBase,taxable,employeeInsurance,employerInsurance,unemploymentInsurance,tax,items,hours,employeeSnapshot:Object.assign({},e),profileSnapshot:Object.assign({},p)};
+    return {emp:e.id,year,month,monthDays,workingDays,base,responsibility,overtime,otherDed:manualDed,otherPayable:manualDed+supplement,allowances,deductions,gross,totalDed,net,insuredBase,nonInsuredBase,taxableBase,taxable,employeeInsurance,employerInsurance,unemploymentInsurance,tax,items,hours,insuranceDays,employeeSnapshot:Object.assign({},e),profileSnapshot:Object.assign({},p)};
   }
   function journalLines(x){
     return [['salary_exp',x.gross,0],['ins_er',x.employerInsurance+x.unemploymentInsurance,0],['salary_pay',0,x.net],['ins_pay',0,x.employeeInsurance+x.employerInsurance+x.unemploymentInsurance],['tax_pay',0,x.tax],['oth_pay',0,x.otherPayable]];
